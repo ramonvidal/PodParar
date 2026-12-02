@@ -63,6 +63,7 @@ import com.podparar.core.model.PlaybackRules
 import com.podparar.core.ui.Artwork
 import com.podparar.core.ui.EmptyState
 import com.podparar.core.ui.EpisodeActionsMenu
+import com.podparar.core.ui.EpisodeNotesSheet
 import com.podparar.core.ui.EpisodeRow
 import com.podparar.core.ui.R as CoreUiR
 import sh.calvin.reorderable.ReorderableItem
@@ -361,6 +362,7 @@ private fun ContinueCard(
     val episode = item.episode
     val remainingMs = (episode.durationMs - episode.positionMs).coerceAtLeast(0L)
     var menuOpen by remember { mutableStateOf(false) }
+    var notesOpen by remember { mutableStateOf(false) }
     Box {
         val downloaded = download?.state == DownloadState.DONE
         Card(modifier = Modifier.width(140.dp)) {
@@ -439,7 +441,11 @@ private fun ContinueCard(
             onDownload = onDownload,
             onRemoveDownload = onRemoveDownload,
             onOpenPodcast = onOpenPodcast,
+            onShowNotes = if (episode.description.isNotBlank()) ({ notesOpen = true }) else null,
         )
+    }
+    if (notesOpen) {
+        EpisodeNotesSheet(episode.title, item.podcastTitle, episode.description) { notesOpen = false }
     }
 }
 
@@ -480,6 +486,7 @@ private fun UpNextRow(
     val moveDownLabel = stringResource(R.string.home_move_down)
     val actionsLabel = stringResource(R.string.home_episode_actions)
     var menuOpen by remember { mutableStateOf(false) }
+    var notesOpen by remember { mutableStateOf(false) }
 
     SwipeToDismissBox(
         state = dismissState,
@@ -591,9 +598,13 @@ private fun UpNextRow(
                     onDownload = onDownload,
                     onRemoveDownload = onRemoveDownload,
                     onOpenPodcast = onOpenPodcast,
+                    onShowNotes = if (item.episode.description.isNotBlank()) ({ notesOpen = true }) else null,
                 )
             }
         }
+    }
+    if (notesOpen) {
+        EpisodeNotesSheet(item.episode.title, item.podcastTitle, item.episode.description) { notesOpen = false }
     }
 }
 

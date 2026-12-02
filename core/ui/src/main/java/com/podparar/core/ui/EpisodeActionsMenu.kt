@@ -14,9 +14,9 @@ import com.podparar.core.model.DownloadState
 
 /**
  * The long-press menu for an episode. Items appear in this order, each only when its callback
- * is non-null: Play next, Add to queue, Remove from Up next, Mark as played / Mark as unplayed
- * (by [played]), Download / Remove download (Download when [download] is null or FAILED, else
- * Remove download), Go to show.
+ * is non-null: Show notes ([onShowNotes]), Play next, Add to queue, Remove from Up next,
+ * Mark as played / Mark as unplayed (by [played]), Download / Remove download (Download when
+ * [download] is null or FAILED, else Remove download), Go to show.
  * Choosing an item calls [onDismiss] and then the callback.
  */
 @Composable
@@ -32,9 +32,13 @@ fun EpisodeActionsMenu(
     onDownload: (() -> Unit)? = null,
     onRemoveDownload: (() -> Unit)? = null,
     onOpenPodcast: (() -> Unit)? = null,
+    onShowNotes: (() -> Unit)? = null,
 ) {
     val canDownload = canDownload(download)
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        if (onShowNotes != null) {
+            ActionItem(R.string.show_notes, R.drawable.ic_notes, onDismiss, onShowNotes)
+        }
         if (onPlayNext != null) {
             ActionItem(R.string.play_next, R.drawable.ic_queue_play_next, onDismiss, onPlayNext)
         }
@@ -74,6 +78,7 @@ fun hasEpisodeActions(
     onDownload: (() -> Unit)? = null,
     onRemoveDownload: (() -> Unit)? = null,
     onOpenPodcast: (() -> Unit)? = null,
+    onShowNotes: (() -> Unit)? = null,
 ): Boolean = firstEpisodeActionLabel(
     played = false,
     download = download,
@@ -84,6 +89,7 @@ fun hasEpisodeActions(
     onDownload = onDownload,
     onRemoveDownload = onRemoveDownload,
     onOpenPodcast = onOpenPodcast,
+    onShowNotes = onShowNotes,
 ) != null
 
 /**
@@ -100,9 +106,11 @@ internal fun firstEpisodeActionLabel(
     onDownload: (() -> Unit)?,
     onRemoveDownload: (() -> Unit)?,
     onOpenPodcast: (() -> Unit)?,
+    onShowNotes: (() -> Unit)? = null,
 ): Int? {
     val canDownload = canDownload(download)
     return when {
+        onShowNotes != null -> R.string.show_notes
         onPlayNext != null -> R.string.play_next
         onAddToQueue != null -> R.string.add_to_queue
         onRemoveFromQueue != null -> R.string.remove_from_queue

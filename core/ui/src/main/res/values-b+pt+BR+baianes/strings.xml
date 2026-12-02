@@ -17,6 +17,7 @@
     <string name="mark_played">Marcar como ouvido</string>
     <string name="mark_unplayed">Marcar como não ouvido</string>
     <string name="speed">Velocidade</string>
+    <string name="show_notes">Notas do episódio</string>
     <string name="play_next">Tocar em seguida</string>
     <string name="add_to_queue">Pôr na fila</string>
     <string name="remove_from_queue">Tirar da fila</string>

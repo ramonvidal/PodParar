@@ -63,7 +63,8 @@ import java.time.ZoneId
  * "<show> · <date>" and a 48.dp picture of the episode leads the row.
  *
  * A long press opens a small menu listing, in this order and only for the callbacks that are
- * set, "Play next" ([onPlayNext]), "Add to queue" ([onAddToQueue]) and "Mark as played" or
+ * set, "Show notes" (whenever the episode has a description; it opens [EpisodeNotesSheet]),
+ * "Play next" ([onPlayNext]), "Add to queue" ([onAddToQueue]) and "Mark as played" or
  * "Mark as unplayed" ([onTogglePlayed]), then "Download" ([onDownload], when there is no
  * [download] or it failed) or "Remove download" ([onRemoveDownload], otherwise), and last
  * "Go to show" ([onOpenPodcast]); see [EpisodeActionsMenu]. With none of them applying there
@@ -118,6 +119,8 @@ fun EpisodeRow(
     val state = episode.state
     val grey = MaterialTheme.colorScheme.onSurfaceVariant
     var menuOpen by remember { mutableStateOf(false) }
+    var notesOpen by remember { mutableStateOf(false) }
+    val onShowNotes: (() -> Unit)? = if (episode.description.isNotBlank()) ({ notesOpen = true }) else null
     val showsPause = isCurrent && isPlaying
     val menuLabelRes = firstEpisodeActionLabel(
         played = episode.played,
@@ -129,6 +132,7 @@ fun EpisodeRow(
         onDownload = onDownload,
         onRemoveDownload = onRemoveDownload,
         onOpenPodcast = onOpenPodcast,
+        onShowNotes = onShowNotes,
     )
     val menuLabel = menuLabelRes?.let { stringResource(it) }
 
@@ -292,9 +296,18 @@ fun EpisodeRow(
                     onDownload = onDownload,
                     onRemoveDownload = onRemoveDownload,
                     onOpenPodcast = onOpenPodcast,
+                    onShowNotes = onShowNotes,
                 )
             }
         }
+    }
+    if (notesOpen) {
+        EpisodeNotesSheet(
+            episodeTitle = episode.title,
+            podcastTitle = podcastTitle,
+            descriptionHtml = episode.description,
+            onDismiss = { notesOpen = false },
+        )
     }
 }
 
