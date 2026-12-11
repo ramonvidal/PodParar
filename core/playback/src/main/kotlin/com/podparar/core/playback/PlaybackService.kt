@@ -66,7 +66,8 @@ import kotlinx.coroutines.withContext
  * Bluetooth (car steering-wheel buttons), Android Auto and [MediaControllerPlayerController]
  * talk to. Keeps the database's position and played state up to date while it plays. When an
  * episode ends, it carries on with the first episode in Up next ([QueueRepository.takeNext]),
- * at that show's speed, unless the sleep timer was set to the end of the episode.
+ * at that show's speed (Podcast.speed, else 1x: speed is per show, never global), unless the
+ * sleep timer was set to the end of the episode.
  *
  * Also applies this phone's playback settings (skip lengths, skip silence, next / previous
  * skipping, see [SessionPlayer]) and runs the [SleepTimerController]'s timer: the fade, the
@@ -445,7 +446,7 @@ internal class PlaybackService : MediaLibraryService() {
 
     /**
      * After [endedId] finished: loads the next queued episode on the same player, at its
-     * resume position and its show's speed (else the last speed used), and plays it.
+     * resume position and its show's speed (else 1x), and plays it.
      * Empty queue: stays stopped.
      * Runs inside [write], after the ended episode's writes; player calls stay on the
      * main thread.
@@ -483,10 +484,10 @@ internal class PlaybackService : MediaLibraryService() {
         }
     }
 
-    /** Loads [next] at its resume position and its speed (else the current one), and plays it. Main thread. */
+    /** Loads [next] at its resume position and its show's speed, and plays it. Main thread. */
     private fun load(player: Player, next: NextEpisode) {
         val episode = next.episode
-        val speed = next.speed ?: player.playbackParameters.speed
+        val speed = next.speed
         player.setMediaItem(
             EpisodeMediaItems.build(episode, next.podcast, next.localFile),
             PlaybackRules.resumePositionMs(episode),
@@ -509,31 +510,22 @@ internal class PlaybackService : MediaLibraryService() {
 
     /**
      * [episodeId]'s episode with its downloaded file when there is one and the speed to play it
-     * at (the show's, else the last speed used); null when there's no such episode. IO dispatcher.
+     * at (the show's, else 1x); null when there's no such episode. IO dispatcher.
      */
     private suspend fun playable(episodeId: String): NextEpisode? {
         val episode = episodes.getEpisode(episodeId) ?: return null
         val podcast = episodes.getPodcast(episode.podcastUrl)
-        val speed = (podcast?.speed ?: lastSpeedUsed())?.let(PlaybackSpeeds::clamp)
+        // Speed is per show: its own speed, else 1x. Never a global speed.
+        val speed = PlaybackSpeeds.forShow(podcast)
         return NextEpisode(episode, podcast, LocalAudio.fileFor(downloads, episodeId), speed)
     }
-
-    /** Null when the setting can't be read (then the player's current speed is kept). */
-    private suspend fun lastSpeedUsed(): Float? =
-        try {
-            settings.speed.first()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Couldn't read the speed", e)
-            null
-        }
 
     private class NextEpisode(
         val episode: Episode,
         val podcast: Podcast?,
         val localFile: File?,
-        val speed: Float?,
+        /** The show's speed, PlaybackSpeeds.clamp'd; PlaybackSpeeds.DEFAULT when it has none. */
+        val speed: Float,
     )
 
     /**
@@ -652,7 +644,7 @@ internal class PlaybackService : MediaLibraryService() {
                     // Like the app's play: keep where the current one was, use the show's speed,
                     // and the started episode leaves Up next.
                     saveNow(player)
-                    startEpisode.speed?.let(player::setPlaybackSpeed)
+                    player.setPlaybackSpeed(startEpisode.speed)
                     val id = startEpisode.episode.id
                     write { withContext(Dispatchers.IO) { queue.remove(id) } }
                 }

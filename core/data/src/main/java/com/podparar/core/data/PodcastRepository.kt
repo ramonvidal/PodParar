@@ -40,7 +40,7 @@ interface PodcastRepository {
 
     suspend fun unsubscribe(feedUrl: String)
 
-    /** Stores the show's own playback speed (PlaybackSpeeds.clamp'd); null clears it (use the last speed used). */
+    /** Stores the show's own playback speed (PlaybackSpeeds.clamp'd); null clears it (plays at PlaybackSpeeds.DEFAULT). */
     suspend fun setSpeed(feedUrl: String, speed: Float?)
 
     /** Opml.write(current subscriptions). */

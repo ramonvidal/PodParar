@@ -26,4 +26,10 @@ object PlaybackSpeeds {
     /** Clamped to 0.8..3.0; NaN -> DEFAULT. */
     fun clamp(speed: Float): Float =
         if (speed.isNaN()) DEFAULT else speed.coerceIn(MIN, MAX)
+
+    /**
+     * The speed an episode of [podcast] plays at: the show's own speed, clamped; a show with no
+     * speed (or no show) plays at [DEFAULT]. Speed is per show, never carried over from another.
+     */
+    fun forShow(podcast: Podcast?): Float = clamp(podcast?.speed ?: DEFAULT)
 }

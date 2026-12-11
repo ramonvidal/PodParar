@@ -132,8 +132,8 @@ internal class MediaControllerPlayerController @Inject constructor(
         val episode = episodes.getEpisode(episodeId) ?: return@enqueue
         val podcast = episodes.getPodcast(episode.podcastUrl)
         val localFile = LocalAudio.fileFor(downloads, episodeId)
-        // The show's own speed, else the last speed used.
-        val speed = PlaybackSpeeds.clamp(podcast?.speed ?: settings.speed.first())
+        // Speed is per show: its own speed, else 1x. Never a global speed.
+        val speed = PlaybackSpeeds.forShow(podcast)
         // The controller may have dropped while loading: use whichever is connected now.
         val player = connectedController() ?: return@enqueue
         saveCurrentPosition(player)
@@ -185,15 +185,6 @@ internal class MediaControllerPlayerController @Inject constructor(
                 ?.getString(EpisodeMediaItems.EXTRA_PODCAST_URL)
                 ?.takeIf { it.isNotEmpty() }
             if (podcastUrl != null) rememberShowSpeed(podcastUrl, clamped)
-        }
-        scope.launch {
-            try {
-                settings.setSpeed(clamped)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Couldn't remember the speed", e)
-            }
         }
     }
 

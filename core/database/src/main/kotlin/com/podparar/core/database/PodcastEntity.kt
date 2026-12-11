@@ -14,7 +14,7 @@ internal data class PodcastEntity(
     val artworkUrl: String?,
     val lastRefreshed: Long,
     @ColumnInfo(defaultValue = "0") val autoDownload: Boolean = false,
-    /** The show's own playback speed; null = use the last speed used. */
+    /** The show's own playback speed; null = 1.0x (PlaybackSpeeds.DEFAULT). */
     val speed: Float? = null,
 )
 

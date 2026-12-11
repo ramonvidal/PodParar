@@ -22,6 +22,7 @@ internal class DataStorePlaybackSettings(
     private val preferences: Flow<Preferences> = dataStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
 
+    @Deprecated("Speed is per show: Podcast.speed")
     override val speed: Flow<Float> = preferences
         .map { prefs -> prefs[SPEED]?.let(PlaybackSpeeds::clamp) ?: PlaybackSpeeds.DEFAULT }
         .distinctUntilChanged()
@@ -46,6 +47,7 @@ internal class DataStorePlaybackSettings(
         .map { prefs -> prefs[NEXT_PREVIOUS_SKIP] ?: true }
         .distinctUntilChanged()
 
+    @Deprecated("Speed is per show: Podcast.speed")
     override suspend fun setSpeed(speed: Float) {
         val clamped = PlaybackSpeeds.clamp(speed)
         dataStore.edit { prefs -> prefs[SPEED] = clamped }

@@ -24,7 +24,7 @@ from its state and screenshotted, and GitHub Actions publishing an installable A
 | Resuming | Position saved every few seconds, on pause and when switching episodes. Starting an episode resumes where it stopped |
 | Played | An episode counts as **played** once it ends or fewer than 30 seconds are left. Played episodes restart from the beginning. Mark played/unplayed by hand from the episode's menu |
 | Queue | **Up next**: "Play next" or "Add to queue" on any episode; drag to reorder, swipe to remove. When an episode ends the next one starts on its own |
-| Speed | 0.8× to 3×, remembered **per show** (defaults to the last speed used). "Skip silence" switch (Media3 built in) |
+| Speed | 0.8× to 3×, remembered **per show** (a show starts at 1×). "Skip silence" switch (Media3 built in) |
 | Sleep timer | 15, 30, 45, 60 min or **end of episode**; a quiet fade over the last few seconds; shake the phone to add 5 minutes |
 | Downloads | Streaming by default. **Download** any episode to listen offline; optional **auto-download** of the newest episode per show, **Wi-Fi only** by default. Played downloads are deleted after a day |
 | New episodes | Feeds refresh every few hours in the background (WorkManager) and on pull-to-refresh. An optional notification "3 new episodes" (one per refresh, not one per episode) |

@@ -22,7 +22,8 @@ interface PlayerController {
 
     /**
      * Loads [episodeId] and plays from PlaybackRules.resumePositionMs(episode) at the show's
-     * speed (Podcast.speed), else the last speed used; if it's already the loaded episode,
+     * speed, PlaybackSpeeds.clamp(Podcast.speed ?: PlaybackSpeeds.DEFAULT) (never a global or
+     * the player's current speed); if it's already the loaded episode,
      * toggles play/pause instead. Unknown id: nothing.
      */
     fun play(episodeId: String)
@@ -41,7 +42,8 @@ interface PlayerController {
 
     /**
      * Applies PlaybackSpeeds.clamp(speed) now and remembers it as the loaded show's speed
-     * and as the last speed used.
+     * (Podcast.speed) only; there is no global speed. Nothing loaded: only the player's speed
+     * changes.
      */
     fun setSpeed(speed: Float)
 

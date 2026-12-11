@@ -4,7 +4,11 @@ import kotlinx.coroutines.flow.Flow
 
 /** This phone's playback choices. */
 interface PlaybackSettings {
-    /** Last speed chosen; PlaybackSpeeds.DEFAULT until set. */
+    /**
+     * Legacy and unused: playback never reads it. Speed is per show (Podcast.speed, 1x when
+     * unset). Kept so the stored key and existing callers still compile.
+     */
+    @Deprecated("Speed is per show: Podcast.speed")
     val speed: Flow<Float>
 
     /** Skip silent parts of episodes; false until set. */
@@ -25,7 +29,8 @@ interface PlaybackSettings {
      */
     val nextPreviousSkip: Flow<Boolean>
 
-    /** Stores PlaybackSpeeds.clamp(speed). */
+    /** Legacy and unused: stores PlaybackSpeeds.clamp(speed), but playback never reads it. */
+    @Deprecated("Speed is per show: Podcast.speed")
     suspend fun setSpeed(speed: Float)
 
     suspend fun setSkipSilence(enabled: Boolean)
